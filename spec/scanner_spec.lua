@@ -143,4 +143,21 @@ describe("Scanner", function()
 
     assert.is_nil(ForeverLayoverDB.costs)
   end)
+  it("skips a reachable node whose name or cost is missing", function()
+    openTaxiMap("Alliance", {
+      { "Ironforge, Dun Morogh", "CURRENT", 0 },
+      { "Stormwind, Elwynn", "REACHABLE", 140 },
+    })
+
+    openTaxiMap("Alliance", {
+      { "Ironforge, Dun Morogh", "CURRENT", 0 },
+      { "Stormwind, Elwynn", "REACHABLE", nil },
+      { nil, "REACHABLE", 300 },
+    })
+
+    assert.are.same(
+      { ["Stormwind, Elwynn"] = 140 },
+      ForeverLayoverDB.costs.Alliance["Ironforge, Dun Morogh"]
+    )
+  end)
 end)

@@ -1,4 +1,4 @@
-## Interface: 11509, 16001
+## Interface: 11509
 ## Title: Forever Layover
 ## Notes: Records flight costs from every flight point you visit.
 ## SavedVariables: ForeverLayoverDB

@@ -26,7 +26,10 @@ function ns.Scan(db)
 
   for i = 1, count do
     if TaxiNodeGetType(i) == "REACHABLE" then
-      routes[TaxiNodeName(i)] = TaxiNodeCost(i)
+      local name, cost = TaxiNodeName(i), TaxiNodeCost(i)
+      if name and cost then
+        routes[name] = cost
+      end
     end
   end
 end
