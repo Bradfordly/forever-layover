@@ -12,13 +12,14 @@ local function stubCreateFrame()
   _G.CreateFrame = function()
     local frame = { events = {}, scripts = {} }
     function frame:RegisterEvent(event) self.events[event] = true end
+    function frame:UnregisterEvent(event) self.events[event] = nil end
     function frame:SetScript(name, handler) self.scripts[name] = handler end
     table.insert(frames, frame)
     return frame
   end
 end
 
-local function loadAddon()
+local function loadFiles()
   local ns = {}
   for _, file in ipairs({ "Scanner.lua", "Core.lua" }) do
     local chunk = assert(loadfile(file))
@@ -38,12 +39,19 @@ local function stubTaxiMap(faction, nodes)
   _G.TaxiNodeCost = function(i) return nodes[i][3] end
 end
 
-local function fire(event)
+local function fire(event, ...)
   for _, frame in ipairs(frames) do
     if frame.events[event] and frame.scripts.OnEvent then
-      frame.scripts.OnEvent(frame, event)
+      frame.scripts.OnEvent(frame, event, ...)
     end
   end
+end
+
+-- As the client does: run the files, then load SavedVariables (none on a
+-- first run) and fire ADDON_LOADED for this add-on.
+local function loadAddon()
+  loadFiles()
+  fire("ADDON_LOADED", "ForeverLayover")
 end
 
 local function openTaxiMap(faction, nodes)
@@ -54,7 +62,6 @@ end
 describe("Scanner", function()
   before_each(function()
     stubCreateFrame()
-    loadAddon()
   end)
 
   after_each(function()
@@ -63,7 +70,7 @@ describe("Scanner", function()
 
   it("first scan", function()
     assert.is_nil(ForeverLayoverDB)
-
+    loadAddon()
     openTaxiMap("Alliance", {
       { "Stormwind, Elwynn", "REACHABLE", 140 },
       { "Ironforge, Dun Morogh", "CURRENT", 0 },
@@ -77,6 +84,7 @@ describe("Scanner", function()
     }, ForeverLayoverDB.costs.Alliance["Ironforge, Dun Morogh"])
   end)
   it("rescan with changed prices", function()
+    loadAddon()
     openTaxiMap("Alliance", {
       { "Ironforge, Dun Morogh", "CURRENT", 0 },
       { "Stormwind, Elwynn", "REACHABLE", 140 },
@@ -96,6 +104,7 @@ describe("Scanner", function()
     }, ForeverLayoverDB.costs.Alliance["Ironforge, Dun Morogh"])
   end)
   it("both factions", function()
+    loadAddon()
     openTaxiMap("Alliance", {
       { "Thelsamar, Loch Modan", "CURRENT", 0 },
       { "Ironforge, Dun Morogh", "REACHABLE", 105 },
@@ -114,6 +123,7 @@ describe("Scanner", function()
     )
   end)
   it("scans on TAXIMAP_OPENED", function()
+    loadAddon()
     local listener
     for _, frame in ipairs(frames) do
       if frame.events.TAXIMAP_OPENED then listener = frame end
@@ -133,6 +143,7 @@ describe("Scanner", function()
   end)
 
   it("saves nothing without a current flight point or a faction", function()
+    loadAddon()
     openTaxiMap("Alliance", {
       { "Stormwind, Elwynn", "REACHABLE", 140 },
     })
@@ -144,6 +155,7 @@ describe("Scanner", function()
     assert.is_nil(ForeverLayoverDB.costs)
   end)
   it("skips a reachable node whose name or cost is missing", function()
+    loadAddon()
     openTaxiMap("Alliance", {
       { "Ironforge, Dun Morogh", "CURRENT", 0 },
       { "Stormwind, Elwynn", "REACHABLE", 140 },
@@ -158,6 +170,30 @@ describe("Scanner", function()
     assert.are.same(
       { ["Stormwind, Elwynn"] = 140 },
       ForeverLayoverDB.costs.Alliance["Ironforge, Dun Morogh"]
+    )
+  end)
+  it("creates ForeverLayoverDB on its own ADDON_LOADED", function()
+    loadFiles()
+
+    fire("ADDON_LOADED", "SomeOtherAddon")
+    assert.is_nil(ForeverLayoverDB)
+
+    fire("ADDON_LOADED", "ForeverLayover")
+    assert.are.same({}, ForeverLayoverDB)
+    assert.is_nil(frames[1].events.ADDON_LOADED)
+  end)
+
+  it("keeps saved data on ADDON_LOADED", function()
+    loadFiles()
+    local saved = { costs = { Horde = { ["Orgrimmar, Durotar"] = { ["Crossroads, The Barrens"] = 85 } } } }
+    _G.ForeverLayoverDB = saved -- spec files run in their own environment
+
+    fire("ADDON_LOADED", "ForeverLayover")
+
+    assert.are.equal(saved, ForeverLayoverDB)
+    assert.are.same(
+      { Horde = { ["Orgrimmar, Durotar"] = { ["Crossroads, The Barrens"] = 85 } } },
+      ForeverLayoverDB.costs
     )
   end)
 end)
