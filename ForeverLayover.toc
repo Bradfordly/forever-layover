@@ -1,0 +1,7 @@
+## Interface: 11509, 16001
+## Title: Forever Layover
+## Notes: Records flight costs from every flight point you visit.
+## SavedVariables: ForeverLayoverDB
+
+Scanner.lua
+Core.lua
