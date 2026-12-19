@@ -53,6 +53,7 @@ describe("calculator", function()
   it("same node", function()
     for _, find in ipairs({ ns.Cheapest, ns.Fastest }) do
       assert.are.same({ { "A" }, 0, 0 }, { find(graph, "A", "A") })
+      assert.are.same({ { "Nowhere" }, 0, 0 }, { find(graph, "Nowhere", "Nowhere") })
     end
   end)
 

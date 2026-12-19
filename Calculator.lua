@@ -77,6 +77,8 @@ end
 -- Cheapest and Fastest return the best route's nodes, `from` and `to` included,
 -- then its total cost and total time, or nil when there is no route.
 -- Equally cheap routes are settled by time, and equally fast ones by cost.
+-- When `from` equals `to` they return { from }, 0, 0, even for a name that isn't
+-- in the graph.
 function ns.Cheapest(graph, from, to)
   return search(graph, from, to, "cost", "time")
 end
