@@ -1,0 +1,21 @@
+{
+  "enabledPlugins": {
+    "factory@ai-hub": true,
+    "ai-hub@ai-hub": true,
+    "mattpocock-skills@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "ai-hub": {
+      "source": {
+        "source": "github",
+        "repo": "Bradfordly/ai-hub"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    }
+  }
+}
