@@ -6,10 +6,10 @@ frame:RegisterEvent("TAXIMAP_OPENED")
 frame:SetScript("OnEvent", function(self, event, loadedName)
   if event == "ADDON_LOADED" then
     if loadedName == addonName then
-      ForeverLayoverDB = ForeverLayoverDB or {}
+      LayoverDB = LayoverDB or {}
       self:UnregisterEvent("ADDON_LOADED")
     end
   elseif event == "TAXIMAP_OPENED" then
-    ns.Scan(ForeverLayoverDB)
+    ns.Scan(LayoverDB)
   end
 end)

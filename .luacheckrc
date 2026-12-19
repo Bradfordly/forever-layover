@@ -8,7 +8,7 @@ read_globals = {
 }
 
 globals = {
-  "ForeverLayoverDB",
+  "LayoverDB",
 }
 
 -- The gate passes --std lua51 on the command line, which replaces any `std`

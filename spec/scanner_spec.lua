@@ -2,7 +2,7 @@
 
 local WOW_GLOBALS = {
   "NumTaxiNodes", "TaxiNodeName", "TaxiNodeCost", "TaxiNodeGetType",
-  "UnitFactionGroup", "CreateFrame", "ForeverLayoverDB",
+  "UnitFactionGroup", "CreateFrame", "LayoverDB",
 }
 
 local frames
@@ -23,7 +23,7 @@ local function loadFiles()
   local ns = {}
   for _, file in ipairs({ "Scanner.lua", "Core.lua" }) do
     local chunk = assert(loadfile(file))
-    chunk("ForeverLayover", ns)
+    chunk("Layover", ns)
   end
 end
 
@@ -51,7 +51,7 @@ end
 -- first run) and fire ADDON_LOADED for this add-on.
 local function loadAddon()
   loadFiles()
-  fire("ADDON_LOADED", "ForeverLayover")
+  fire("ADDON_LOADED", "Layover")
 end
 
 local function openTaxiMap(faction, nodes)
@@ -69,7 +69,7 @@ describe("Scanner", function()
   end)
 
   it("first scan", function()
-    assert.is_nil(ForeverLayoverDB)
+    assert.is_nil(LayoverDB)
     loadAddon()
     openTaxiMap("Alliance", {
       { "Stormwind, Elwynn", "REACHABLE", 140 },
@@ -81,7 +81,7 @@ describe("Scanner", function()
     assert.are.same({
       ["Stormwind, Elwynn"] = 140,
       ["Sentinel Hill, Westfall"] = 520,
-    }, ForeverLayoverDB.costs.Alliance["Ironforge, Dun Morogh"])
+    }, LayoverDB.costs.Alliance["Ironforge, Dun Morogh"])
   end)
   it("rescan with changed prices", function()
     loadAddon()
@@ -101,7 +101,7 @@ describe("Scanner", function()
       ["Stormwind, Elwynn"] = 133,
       ["Sentinel Hill, Westfall"] = 520,
       ["Menethil Harbor, Wetlands"] = 270,
-    }, ForeverLayoverDB.costs.Alliance["Ironforge, Dun Morogh"])
+    }, LayoverDB.costs.Alliance["Ironforge, Dun Morogh"])
   end)
   it("both factions", function()
     loadAddon()
@@ -116,10 +116,10 @@ describe("Scanner", function()
       { "Ironforge, Dun Morogh", "REACHABLE", 2150 },
     })
 
-    assert.are.same(alliance, ForeverLayoverDB.costs.Alliance)
+    assert.are.same(alliance, LayoverDB.costs.Alliance)
     assert.are.same(
       { ["Thelsamar, Loch Modan"] = { ["Ironforge, Dun Morogh"] = 2150 } },
-      ForeverLayoverDB.costs.Horde
+      LayoverDB.costs.Horde
     )
   end)
   it("scans on TAXIMAP_OPENED", function()
@@ -138,7 +138,7 @@ describe("Scanner", function()
 
     assert.are.same(
       { ["Crossroads, The Barrens"] = 85 },
-      ForeverLayoverDB.costs.Horde["Orgrimmar, Durotar"]
+      LayoverDB.costs.Horde["Orgrimmar, Durotar"]
     )
   end)
 
@@ -152,7 +152,7 @@ describe("Scanner", function()
       { "Stormwind, Elwynn", "REACHABLE", 140 },
     })
 
-    assert.is_nil(ForeverLayoverDB.costs)
+    assert.is_nil(LayoverDB.costs)
   end)
   it("skips a reachable node whose name or cost is missing", function()
     loadAddon()
@@ -169,31 +169,31 @@ describe("Scanner", function()
 
     assert.are.same(
       { ["Stormwind, Elwynn"] = 140 },
-      ForeverLayoverDB.costs.Alliance["Ironforge, Dun Morogh"]
+      LayoverDB.costs.Alliance["Ironforge, Dun Morogh"]
     )
   end)
-  it("creates ForeverLayoverDB on its own ADDON_LOADED", function()
+  it("creates LayoverDB on its own ADDON_LOADED", function()
     loadFiles()
 
     fire("ADDON_LOADED", "SomeOtherAddon")
-    assert.is_nil(ForeverLayoverDB)
+    assert.is_nil(LayoverDB)
 
-    fire("ADDON_LOADED", "ForeverLayover")
-    assert.are.same({}, ForeverLayoverDB)
+    fire("ADDON_LOADED", "Layover")
+    assert.are.same({}, LayoverDB)
     assert.is_nil(frames[1].events.ADDON_LOADED)
   end)
 
   it("keeps saved data on ADDON_LOADED", function()
     loadFiles()
     local saved = { costs = { Horde = { ["Orgrimmar, Durotar"] = { ["Crossroads, The Barrens"] = 85 } } } }
-    _G.ForeverLayoverDB = saved -- spec files run in their own environment
+    _G.LayoverDB = saved -- spec files run in their own environment
 
-    fire("ADDON_LOADED", "ForeverLayover")
+    fire("ADDON_LOADED", "Layover")
 
-    assert.are.equal(saved, ForeverLayoverDB)
+    assert.are.equal(saved, LayoverDB)
     assert.are.same(
       { Horde = { ["Orgrimmar, Durotar"] = { ["Crossroads, The Barrens"] = 85 } } },
-      ForeverLayoverDB.costs
+      LayoverDB.costs
     )
   end)
 end)
