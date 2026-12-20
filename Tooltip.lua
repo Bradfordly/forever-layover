@@ -31,7 +31,7 @@ hooksecurefunc("TaxiNodeOnButtonEnter", function(button)
     return
   end
   for _, line in ipairs(lines) do
-    GameTooltip:AddLine(line)
+    GameTooltip:AddLine(line, 1, 1, 1, true) -- white, wrapped
   end
   GameTooltip:Show()
 end)

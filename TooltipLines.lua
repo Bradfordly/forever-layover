@@ -20,6 +20,9 @@ function ns.BuildGraph(costs, times, known)
   return graph
 end
 
+-- Copper and seconds are whole numbers, as TaxiNodeCost and ns.FlightTimes give
+-- them.
+
 -- Leaves out zero units: 10005 is "1g 5c". Nothing at all is "0c".
 local function formatMoney(copper)
   local parts = {}

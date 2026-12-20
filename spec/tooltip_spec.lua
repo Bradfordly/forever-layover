@@ -107,17 +107,20 @@ describe("tooltip hook", function()
 
   local STORMWIND, LAKESHIRE, DARKSHIRE = "Stormwind, Elwynn", "Lakeshire, Redridge", "Darkshire, Duskwood"
 
-  local tooltip
+  local tooltip, unwrapped
 
   before_each(function()
-    tooltip = {}
+    tooltip, unwrapped = {}, {}
     _G.GameTooltip = {
-      AddLine = function(_, text) table.insert(tooltip, text) end,
+      AddLine = function(_, text, _, _, _, wrap)
+        table.insert(tooltip, text)
+        if not wrap then table.insert(unwrapped, text) end
+      end,
       Show = function() table.insert(tooltip, "<shown>") end,
     }
     -- Blizzard's handler shows the node's name.
     _G.TaxiNodeOnButtonEnter = function(button)
-      GameTooltip:AddLine(TaxiNodeName(button:GetID()))
+      GameTooltip:AddLine(TaxiNodeName(button:GetID()), nil, nil, nil, true)
       GameTooltip:Show()
     end
     -- As the client does: run the hook after the original, with its arguments.
@@ -178,6 +181,7 @@ describe("tooltip hook", function()
       { STORMWIND, "CURRENT" },
       { DARKSHIRE, "REACHABLE" },
     }))
+    assert.are.same({}, unwrapped)
   end)
 
   it("leaves the tooltip alone", function()
