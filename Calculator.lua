@@ -5,6 +5,9 @@ local _, ns = ...
 
 -- Returns the total cost and total time of flying the nodes in order, or nil
 -- and a message when two nodes in a row have no direct flight.
+-- `route` is a non-empty list of node names, such as one Cheapest or Fastest
+-- returned; those return nil when there is no route, so check for that first.
+-- A route of one node totals 0, 0 without looking the node up.
 function ns.RouteTotals(graph, route)
   local cost, time = 0, 0
   for i = 2, #route do
