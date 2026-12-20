@@ -1,7 +1,9 @@
-## Interface: 11509
+## Interface: 16001
 ## Title: Layover
 ## Notes: Records flight costs from every flight point you visit.
 ## SavedVariables: LayoverDB
 
+Data\FlightTimes.lua
+Calculator.lua
 Scanner.lua
 Core.lua
