@@ -11,6 +11,8 @@ hooksecurefunc("TaxiNodeOnButtonEnter", function(button)
 
   -- Saved costs are shared by the whole account, so only fly through points
   -- this character has learned.
+  -- The loop finds the current node by its type, as currentNodeName in Scanner.lua
+  -- does: change both together.
   local origin
   local known = {}
   for i = 1, NumTaxiNodes() do
