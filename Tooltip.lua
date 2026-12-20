@@ -1,5 +1,11 @@
 local _, ns = ...
 
+-- Hooking a missing function is an error, so a client without this window
+-- just gets no lines.
+if not TaxiNodeOnButtonEnter then
+  return
+end
+
 -- Adds the suggested routes to a flight point's tooltip. Runs after Blizzard's
 -- own handler, which has filled and shown the tooltip by then.
 hooksecurefunc("TaxiNodeOnButtonEnter", function(button)

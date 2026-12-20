@@ -203,4 +203,17 @@ describe("tooltip hook", function()
     _G.LayoverDB = nil
     assert.are.same({}, hover("Alliance", open))
   end)
+
+  it("installs no hook without Blizzard's handler", function()
+    local hooked = {}
+    -- As the client does: hooking a function that doesn't exist is an error.
+    _G.hooksecurefunc = function(name)
+      table.insert(hooked, name)
+      assert(_G[name], "hooksecurefunc(): " .. name .. " is not a function")
+    end
+    _G.TaxiNodeOnButtonEnter = nil
+
+    assert.has_no.errors(function() assert(loadfile("Tooltip.lua"))("Layover", {}) end)
+    assert.are.same({}, hooked)
+  end)
 end)

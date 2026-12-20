@@ -7,6 +7,7 @@ read_globals = {
   "CreateFrame",
   "GameTooltip",
   "hooksecurefunc",
+  "TaxiNodeOnButtonEnter",
 }
 
 globals = {

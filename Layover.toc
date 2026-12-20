@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Layover
-## Notes: Records flight costs from every flight point you visit.
+## Notes: Records flight costs from every flight point you visit and shows cheaper or faster routes in their tooltips.
 ## SavedVariables: LayoverDB
 
 Data\FlightTimes.lua
