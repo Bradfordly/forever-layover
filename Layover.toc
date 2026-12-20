@@ -1,6 +1,9 @@
 ## Interface: 11509
 ## Title: Layover
-## Notes: Works out the cost and time of flight routes.
+## Notes: Records flight costs from every flight point you visit.
+## SavedVariables: LayoverDB
 
-Calculator.lua
 Data\FlightTimes.lua
+Calculator.lua
+Scanner.lua
+Core.lua
