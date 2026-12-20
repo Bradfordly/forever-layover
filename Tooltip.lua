@@ -1,7 +1,8 @@
 local _, ns = ...
 
 -- Hooking a missing function is an error, so a client without this window
--- just gets no lines.
+-- just gets no lines. Blizzard's UI loads this function at startup, before
+-- add-ons, so checking once is enough.
 if not TaxiNodeOnButtonEnter then
   return
 end
