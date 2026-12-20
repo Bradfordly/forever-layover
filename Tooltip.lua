@@ -1,0 +1,37 @@
+local _, ns = ...
+
+-- Adds the suggested routes to a flight point's tooltip. Runs after Blizzard's
+-- own handler, which has filled and shown the tooltip by then.
+hooksecurefunc("TaxiNodeOnButtonEnter", function(button)
+  local hovered = button:GetID()
+  local costs = LayoverDB and LayoverDB.costs
+  if TaxiNodeGetType(hovered) ~= "REACHABLE" or not costs then
+    return
+  end
+
+  -- Saved costs are shared by the whole account, so only fly through points
+  -- this character has learned.
+  local origin
+  local known = {}
+  for i = 1, NumTaxiNodes() do
+    local name, nodeType = TaxiNodeName(i), TaxiNodeGetType(i)
+    if name and (nodeType == "CURRENT" or nodeType == "REACHABLE") then
+      known[name] = true
+      if nodeType == "CURRENT" then
+        origin = name
+      end
+    end
+  end
+
+  -- Without a faction or an origin there are no flights, so no lines.
+  local faction = UnitFactionGroup("player")
+  local graph = ns.BuildGraph(costs[faction], ns.FlightTimes[faction], known)
+  local lines = ns.TooltipLines(graph, origin, TaxiNodeName(hovered))
+  if #lines == 0 then
+    return
+  end
+  for _, line in ipairs(lines) do
+    GameTooltip:AddLine(line)
+  end
+  GameTooltip:Show()
+end)

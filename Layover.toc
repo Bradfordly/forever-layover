@@ -5,5 +5,7 @@
 
 Data\FlightTimes.lua
 Calculator.lua
+TooltipLines.lua
+Tooltip.lua
 Scanner.lua
 Core.lua

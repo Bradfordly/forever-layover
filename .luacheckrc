@@ -5,6 +5,8 @@ read_globals = {
   "TaxiNodeGetType",
   "UnitFactionGroup",
   "CreateFrame",
+  "GameTooltip",
+  "hooksecurefunc",
 }
 
 globals = {
